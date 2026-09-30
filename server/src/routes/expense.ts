@@ -45,7 +45,7 @@ expenseRouter.post("/", async (req, res) => {
 });
 
 expenseRouter.put("/:id", async (req, res) => {
-	const update = await parseNewExpense(req.body);
+	const update = parseNewExpense(req.body);
 	if (!update) {
 		res
 			.status(400)
