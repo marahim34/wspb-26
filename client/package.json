@@ -8,7 +8,8 @@
 		"build": "tsc -b && vite build",
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
-		"preview": "vite preview"
+		"preview": "vite preview",
+		"test:e2e": "playwright test"
 	},
 	"dependencies": {
 		"react": "^19.2.8",
@@ -16,7 +17,8 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.9",
-		"@types/node": "^24.13.3",
+		"@playwright/test": "^1.64.0",
+		"@types/node": "^24.19.1",
 		"@types/react": "^19.2.17",
 		"@types/react-dom": "^19.2.3",
 		"@vitejs/plugin-react": "^6.0.4",
