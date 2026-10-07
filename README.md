@@ -4,7 +4,7 @@ Starting point for the Web Software Production course project.
 This project will grow week by week.
 
 - `client/` — React + Vite + TypeScript frontend
-- `server/` — Node + Express + TypeScript backend (in-memory storage)
+- `server/` — Node + Express + TypeScript backend (PostgreSQL storage)
 
 Each part is an independent npm project with its own `node_modules`, and its own Biome config for linting/formatting.
 
@@ -25,11 +25,11 @@ src/
   app.ts                     # configures the Express app (middleware + routes)
   server.ts                  # entry point: starts listening
   types/expense.ts           # Expense / NewExpense types
-  store/expense.ts           # in-memory storage
+  store/expense.ts           # PostgreSQL-backed storage (via src/db/pool.ts)
   routes/expense.ts          # GET/POST/PUT/DELETE handlers, mounted at /api/expenses
 ```
 
-Storage is in-memory only (see `server/src/store/expense.ts`) — data resets every time the server restarts, and it isn't shared across multiple server instances. There's no database yet.
+Storage is PostgreSQL, via the connection pool in `server/src/db/pool.ts`. Connection details (`PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`) come entirely from environment variables — set in `compose.yaml` when running inside Compose, or in a local `server/.env` (git-ignored) when running the server standalone with `npm run dev`.
 
 Available endpoints, all under `/api/expenses`:
 
@@ -74,6 +74,21 @@ src/
     ExpenseTotal.tsx        # running total
   App.tsx                   # composition root, no fetch/state logic itself
 ```
+
+## Testing
+
+The server has a full test suite — unit tests for pure logic, and integration tests that drive the real API against a real database.
+
+Tests run against a **separate** database (`app_test_db`), never the development one, so running them can never wipe your real data.
+
+From inside `server/`, with the database running:
+
+```
+docker compose up -d db
+npm test
+```
+
+`npm test` runs the full suite once and exits. `npm run test:watch` re-runs on every save.
 
 ## Linting
 
