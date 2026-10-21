@@ -1,9 +1,0 @@
-stages:
-  - build
-
-say_hello:
-  stage: build
-  image: alpine:latest
-  script:
-    - echo "Hello from the build stage!"
-    - echo "This job runs first, alone in the build stage."
