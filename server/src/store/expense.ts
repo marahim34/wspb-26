@@ -4,27 +4,27 @@ import type { Expense, NewExpense } from "../types/expense.js";
 // Maps a raw database row to an Expense. Postgres returns NUMERIC as a
 // string and DATE as a JS Date, so both need converting to match the type.
 export function toExpense(row: {
-    id: string;
-    description: string;
-    amount: string;
-    date: Date;
+	id: string;
+	description: string;
+	amount: string;
+	date: Date;
 }): Expense {
-    return {
-        id: row.id,
-        description: row.description,
-        amount: Number(row.amount),
-        // Read the date from its LOCAL parts, matching how pg built it —
-        // toISOString() would convert to UTC first and roll the date back
-        // a day east of UTC.
-        date: formatDate(row.date),
-    };
+	return {
+		id: row.id,
+		description: row.description,
+		amount: Number(row.amount),
+		// Read the date from its LOCAL parts, matching how pg built it —
+		// toISOString() would convert to UTC first and roll the date back
+		// a day east of UTC.
+		date: formatDate(row.date),
+	};
 }
 
 function formatDate(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, "0");
+	const day = String(date.getDate()).padStart(2, "0");
+	return `${year}-${month}-${day}`;
 }
 
 export async function getExpenses(): Promise<Expense[]> {
