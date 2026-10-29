@@ -10,7 +10,7 @@ import { useExpenses } from "./hooks/useExpenses";
 type View = "expenses" | "categories";
 
 function App() {
-	const [view, setView] = useState<View>("expenses");
+    const [view, setView] = useState<View>("expenses");
 	const { expenses, addExpense, editExpense, removeExpense } = useExpenses();
 	const { categories, addCategory, editCategory, removeCategory } =
 		useCategories();
