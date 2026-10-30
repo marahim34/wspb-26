@@ -1,8 +1,9 @@
 import type { Category, NewCategory } from "../types/category";
+import { getApiBaseUrl } from "./baseUrl";
 
 // Thin wrapper around the backend REST API — one function per endpoint.
 // Nothing else in the app should call `fetch` directly.
-const API_URL = "http://localhost:3001/api/categories";
+const API_URL = `${getApiBaseUrl()}/api/categories`;
 
 export async function fetchCategories(): Promise<Category[]> {
 	const res = await fetch(API_URL);
