@@ -148,5 +148,5 @@ deploy-staging:
     - rsync -az --delete stage_stack/ $REMOTE_USER@$REMOTE_SERVER:stage_stack/
     - ssh $REMOTE_USER@$REMOTE_SERVER "
         docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY &&
-        cd stage_stack && docker compose pull && docker compose up -d
+        cd stage_stack && docker compose -f docker-compose.staging.yml pull && docker compose -f docker-compose.staging.yml up -d
       "
