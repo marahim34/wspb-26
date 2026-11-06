@@ -4,6 +4,7 @@ stages:
   - test
   - e2e
   - publish
+  - deploy
 
 lint-client:
   stage: lint
@@ -115,3 +116,37 @@ publish-client:
     - docker tag $CI_REGISTRY_IMAGE/client:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE/client:$VERSION
     - docker push $CI_REGISTRY_IMAGE/client:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE/client:$VERSION
+
+deploy-staging:
+  stage: deploy
+  image: docker:27
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  needs:
+    - publish-server
+    - publish-client
+  environment: staging
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - mkdir -p ~/.ssh
+    - echo "$DEPLOY_KEY_PRIVATE" | base64 -d > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $REMOTE_SERVER >> ~/.ssh/known_hosts
+  script:
+    - mkdir -p stage_stack
+    - cp docker-compose.staging.yml stage_stack/
+    - cp db/init/001-schema.sql stage_stack/
+    - |
+      cat > stage_stack/.env <<EOF
+      SERVER_IMAGE=$CI_REGISTRY_IMAGE/server:$CI_COMMIT_SHORT_SHA
+      CLIENT_IMAGE=$CI_REGISTRY_IMAGE/client:$CI_COMMIT_SHORT_SHA
+      API_URL=http://$REMOTE_SERVER:3001
+      PGUSER=$STAGING_PGUSER
+      PGPASSWORD=$STAGING_PGPASSWORD
+      PGDATABASE=$STAGING_PGDATABASE
+      EOF
+    - rsync -az --delete stage_stack/ $REMOTE_USER@$REMOTE_SERVER:stage_stack/
+    - ssh $REMOTE_USER@$REMOTE_SERVER "
+        docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY &&
+        cd stage_stack && docker compose -f docker-compose.staging.yml pull && docker compose -f docker-compose.staging.yml up -d
+      "
