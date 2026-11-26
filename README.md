@@ -1,7 +1,10 @@
 # Expense Tracker
 
-Starting point for the Web Software Production course project. 
-This project will grow week by week.
+[![CI](https://github.com/marahim34/wspb-26/actions/workflows/ci.yml/badge.svg)](https://github.com/marahim34/wspb-26/actions/workflows/ci.yml)
+
+Full-stack expense tracker built for the Web Software Production course at TAMK, with a focus on running it like a production service: CI, container builds, health checks, graceful shutdown, backup and restore, and an operations [runbook](RUNBOOK.md).
+
+![Expense Tracker](docs/screenshots/expenses.png)
 
 - `client/` — React + Vite + TypeScript frontend
 - `server/` — Node + Express + TypeScript backend (PostgreSQL storage)
